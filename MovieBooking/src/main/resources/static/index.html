@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Booking - Register</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #ffffff; color: #171717; font-family: Arial, sans-serif; }
+    .card { width: min(92vw, 430px); padding: 30px; background: #ffffff;
+      border: 2px solid #d90429; border-radius: 16px; }
+    h1 { margin-top: 0; color: #d90429; } p { color: #555555; }
+    label { display: block; margin: 14px 0 6px; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #d90429;
+      background: #ffffff; color: #171717; }
+    button { width: 100%; margin-top: 20px; padding: 13px; border: 0;
+      border-radius: 8px; background: #d90429; color: #ffffff; font-weight: bold; cursor: pointer; }
+    #message { margin-top: 16px; overflow-wrap: anywhere; }
+    a { color: #d90429; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Create your account</h1>
+    <p>Movie Ticket Booking System</p>
+    <form id="registerForm">
+      <label for="name">Full name</label>
+      <input id="name" required maxlength="80">
+      <label for="email">Email</label>
+      <input id="email" type="email" required maxlength="150">
+      <label for="password">Password (minimum 8 characters)</label>
+      <input id="password" type="password" required minlength="8">
+      <label for="phone">Phone</label>
+      <input id="phone" maxlength="20">
+      <button type="submit">Register</button>
+    </form>
+    <div id="message" role="status"></div>
+    <p><a href="/login.html">Already have an account? Login</a> · <a href="/catalog.html">Browse movies</a></p>
+  </main>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = document.getElementById("message");
+      const payload = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        phone: document.getElementById("phone").value
+      };
+      try {
+        const response = await fetch("/api/users/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || result.message || "Registration failed");
+        message.textContent = result.message + ". Welcome, " + result.name + "!";
+        event.target.reset();
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
